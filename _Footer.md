@@ -169,7 +169,8 @@ yum -y install centos-release-openstack-rocky epel-release
 ===
 
 nmap -sU -p 123 --script ntp-info 10.0.2.10
-
+firewall-cmd --zone=public --add-port=123/udp --permanent
+firewall-cmd --reload
 
 ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/install_packstack_required.yml
 
