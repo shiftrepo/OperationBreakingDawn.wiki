@@ -31,27 +31,22 @@ mount /dev/cdrom /mnt/cdrom/
 cd /mnt/cdrom
 ./VBoxLinuxAdditions.run
 ~~~
+> SSHが必須だが、minimal設定済みであった。ので略。
 
-===minimal設定ずみ===
-SSHインストール
-yum -y install openssh-server
-yum -y install openssh-clients
+### Ansibleのインストール
+Pythonなんでpipでインストールしたほうがいいかもしれない。
 
-sshサービスを起動する
-systemctl start sshd.service
-自動起動を有効にする
-systemctl enable sshd.service
-====
-
-Ansible
+~~~
 yum -y install epel-release
 yum -y install ansible
 ansible --version
+~~~
 
-コンフィグ
+### コンフィグ設定をユーザ優先設定値に変更し設定
+　etcはデフォ扱いとする。Ansibleのパス確認を無効化するなど設定する。パラメータの説明は略。
+
+~~~
 cp -p /etc/ansible/ansible.cfg ${HOME}/.ansible.cfg
-
-Ansibleのパス確認を無効化する
 sed -i -e 's/#become=True/become=True/g' ${HOME}/.ansible.cfg
 sed -i -e 's/#become_method=sudo/become_method=sudo/g' ${HOME}/.ansible.cfg
 sed -i -e 's/#ask_pass      = True/ask_pass = False/g' ${HOME}/.ansible.cfg
@@ -59,9 +54,10 @@ sed -i -e 's/#gathering = implicit/gathering = smart/g' ${HOME}/.ansible.cfg
 sed -i -e 's/#log_path = \/var\/log\/ansible.log/log_path = \~\/.ansible\/ansible.log/g' ${HOME}/.ansible.cfg
 sed -i -e 's/#forks          = 5/forks = 15/g' ${HOME}/.ansible.cfg
 sed -i -e 's/#inventory      = \/etc\/ansible\/hosts/inventory = \${ANSI_LOCAL_HOME}\/inventory\/hosts.ini/g' ${HOME}/.ansible.cfg
+~~~
 
-#[DEPRECATION WARNING]: DEFAULT_ASK_SUDO_PASSなので下記のオプションは使わない
-#sed -i -e 's/#ask_sudo_pass = True/ask_sudo_pass = False/g' ${HOME}/.ansible.cfg
+> [DEPRECATION WARNING]: DEFAULT_ASK_SUDO_PASSなので下記のオプションは使わない
+> `sed -i -e 's/#ask_sudo_pass = True/ask_sudo_pass = False/g' ${HOME}/.ansible.cfg`
 
 VMノードをクローンして増やす
 １ホストオンリーはマスターのみでいい
