@@ -198,4 +198,6 @@ nmap -sU -p 123 --script ntp-info 10.0.2.10
 
 `packstack --install-host=172.16.107.10,172.16.107.20`  
 **ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/create_answercfg.yml**  
-`packstack --answer-file=/media/sf_git/shift/Ansible/ansible_dest/answer.cfg`
+`packstack --answer-file=/media/sf_git/shift/Ansible/ansible_dest/answer.cfg`  
+
+しかし、なぜかブリッジインタフェースがDNSを引き継いでくれない。よって一回落ちる。
