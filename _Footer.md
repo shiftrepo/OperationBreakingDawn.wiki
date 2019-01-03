@@ -1,13 +1,18 @@
 # OpenStack Ansible版
 
+　全面的に手動コマンドと自動化した内容についての説明方法を検討する。わかりずらい。今はメモ書き程度とする。
+
 ## 前提
 1. 2ノード構成＋NTP
 1. ベアメタルでも仮想でも良い　説明はOracleVM
 1. 内部ネットワークと外部ネットワークの2NIC
+  a)172.16.107.0/24 内部
+  b)10.0.2.0/24 外部
 1. NTPはローカルHWクロックを参照
 　a)install中にntpdateコマンドを発行するが、ntpdを立ち上げているとソケットエラーとなる。
 　b)ntp.nict.jpなど外側のネットワークには繋げられない前提とするので、ローカルHWクロック参照のサーバとする。
 1. OSはminimalからスタート
+1. Docker or Ansible利用のため対話コマンドは基本的に利用しない。FIXME扱いとする。
 
 ## 初期環境
 　まずはAnsibleを入れるまで、Dockerにするのは別途もしくは検討
@@ -56,42 +61,48 @@ sed -i -e 's/#forks          = 5/forks = 15/g' ${HOME}/.ansible.cfg
 sed -i -e 's/#inventory      = \/etc\/ansible\/hosts/inventory = \${ANSI_LOCAL_HOME}\/inventory\/hosts.ini/g' ${HOME}/.ansible.cfg
 ~~~
 
-> [DEPRECATION WARNING]: DEFAULT_ASK_SUDO_PASSなので下記のオプションは使わない
-> `sed -i -e 's/#ask_sudo_pass = True/ask_sudo_pass = False/g' ${HOME}/.ansible.cfg`
+> 「[DEPRECATION WARNING]: DEFAULT_ASK_SUDO_PASS」なのでASK_SUDO_PASSオプションは使わない
+`sed -i -e 's/#ask_sudo_pass = True/ask_sudo_pass = False/g' ${HOME}/.ansible.cfg`
 
-VMノードをクローンして増やす
-１ホストオンリーはマスターのみでいい
-２externalからinternalを設定する
+> ここら辺りでVMノードをクローンして増やす
+> 1. ホストオンリーはマスターのみでいい
+> 1. externalからinternalを設定する
 
-SSHのキーを生成する。FIXME:対話式をやめる
+### SSHのキーを生成　FIXME:対話式をやめる。要Ansible化
+
+~~~
 ssh-keygen -t rsa
-
-SSHのキーをコピーする
 ssh-copy-id -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa.pub localhost
 ssh-copy-id -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa.pub 10.0.2.8
+~~~
 
 ワークディレクトリの作成は適当に
-mkdir -vp /media/sf_git/shift/Ansible
+`mkdir -vp /media/sf_git/shift/Ansible`
 
-環境変数に設定する
+### 環境変数に設定　FIXME:要Ansible化
+　色々増えると思うが。。。一旦
+
+~~~
 cat <<EOF >> ${HOME}/.bash_profile
 ANSI_LOCAL_HOME=/media/sf_git/shift/Ansible
 export ANSI_LOCAL_HOME
 EOF
-
 source .bash_profile
+~~~
 
-ディレクトリ作成　ステージで本番と試験で分けることができる。
-公式に従うhttps://docs.ansible.com/ansible/latest/user_guide/playbooks_best_practices.html#directory-layout
+### ディレクトリ作成　FIXME:要Ansible化
+　まぁこの辺はインフラ経験者に任せたい。
+ちなみに、ステージで設定値を本番と試験で分けることができる。凄すぎて泣けてくる。OpenStackでなくても利用すべき。別途公式に従う
+https://docs.ansible.com/ansible/latest/user_guide/playbooks_best_practices.html#directory-layout
+
+~~~
 mkdir -vp ${ANSI_LOCAL_HOME}/inventory/
 mkdir -vp ${ANSI_LOCAL_HOME}/group_vars/
 mkdir -vp ${ANSI_LOCAL_HOME}/ansible_templates
 mkdir -vp ${ANSI_LOCAL_HOME}/ansible_dest
-
 touch ${ANSI_LOCAL_HOME}/group_vars/all.yml
 touch ${ANSI_LOCAL_HOME}/group_vars/internal.yml
 touch ${ANSI_LOCAL_HOME}/group_vars/external.yml
-
 mkdir -vp ${ANSI_LOCAL_HOME}/host_vars/
 
 cat <<EOF >> ${ANSI_LOCAL_HOME}/inventory/hosts.ini
@@ -114,24 +125,28 @@ cat <<EOF >> ${ANSI_LOCAL_HOME}/host_vars/10.0.2.8.yml
 host_name: node001.cnt.shift
 internal_ip: 172.16.107.20
 EOF
+~~~
 
-rm -f ${ANSI_LOCAL_HOME}/host_vars/10.0.2.6.yml
-rm -f ${ANSI_LOCAL_HOME}/host_vars/10.0.2.8.yml
-
-Ansible勉強のためHostファイルを書き換えてデプロイする。
+### Hosts設定　FIXME:要Ansible化
+　Ansible勉強のためHostファイルを書き換えてデプロイする。
 なお、ドメイン名は、ノードのグルーピングだけでなくAnsibleのInventoryとして利用することを考慮する。
+~~~
 cat <<EOF >> /etc/hosts
 10.0.2.6 node000.cnt.shift
 10.0.2.8 node001.cnt.shift
 EOF
+~~~
 
+### ネットワーク設定
 Ansibleでextarnalからhostsの配布とinternalネットワークの指定をする。
 
+~~~
 ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/hosts_deploy.yml
 ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/change_internal_ifcfg.yml
+~~~
 
-＝＝＝init_setuped_master
-packstackインストール開始
+### packstackインストール開始
+公式
 https://access.redhat.com/documentation/ja-JP/Red_Hat_Enterprise_Linux_OpenStack_Platform/4/html/Getting_Started_Guide/ch04.html
 
 yum install -y yum-utils
@@ -147,11 +162,15 @@ error reading information on service NetworkManager: No such file or directory
 結果が以下の場合、NetworkManager を無効にする必要があります。
 NetworkManager 	0:off	1:off	2:on	3:on	4:on	5:on	6:off
 
+yum -y install https://repos.fedorapeople.org/repos/openstack/openstack-rocky/rdo-release-rocky-0.noarch.rpm
+
 yum -y install centos-release-openstack-queens epel-release
-yum -y install openstack-packstack
+
 ===
 
 ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/install_packstack_required.yml
+
+packstack --install-host=172.16.197.10,172.16.107.20
 
 ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/create_answercfg.yml
 
