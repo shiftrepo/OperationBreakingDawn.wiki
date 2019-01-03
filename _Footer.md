@@ -153,7 +153,7 @@ yum install -y yum-utils
 yum repolist
 yum install -y yum-plugin-priorities
 
-—-公式判断ーーー
+—-NetworkManager公式判断—-
 手順2.1 NetworkManager の無効化
 NetworkManager を無効にする必要があるかを確認するには、以下のコマンドを実行します。
 # chkconfig --list NetworkManager
@@ -164,9 +164,12 @@ NetworkManager 	0:off	1:off	2:on	3:on	4:on	5:on	6:off
 
 yum -y install https://repos.fedorapeople.org/repos/openstack/openstack-rocky/rdo-release-rocky-0.noarch.rpm
 
-yum -y install centos-release-openstack-queens epel-release
+yum -y install centos-release-openstack-rocky epel-release
 
 ===
+
+nmap -sU -p 123 --script ntp-info 10.0.2.10
+
 
 ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/install_packstack_required.yml
 
