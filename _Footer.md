@@ -1,0 +1,153 @@
+# OpenStack Ansible版
+
+## 前提
+1. 2ノード構成＋NTP
+1. ベアメタルでも仮想でも良い　説明はOracleVM
+1. 内部ネットワークと外部ネットワークの2NIC
+1. NTPはローカルHWクロックを参照
+　a)install中にntpdateコマンドを発行するが、ntpdを立ち上げているとソケットエラーとなる。
+　b)ntp.nict.jpなど外側のネットワークには繋げられない前提とするので、ローカルHWクロック参照のサーバとする。
+
+## 初期環境
+
+yum -y install deltarpm
+yum -y update
+yum -y update kernel
+yum -y install gcc make kernel-devel
+yum -y groupinstall "Development tools"
+reboot
+
+Additional イメージの
+mkdir /mnt/cdrom
+mount /dev/cdrom /mnt/cdrom/
+cd /mnt/cdrom
+./VBoxLinuxAdditions.run
+
+===minimal設定ずみ===
+SSHインストール
+yum -y install openssh-server
+yum -y install openssh-clients
+
+sshサービスを起動する
+systemctl start sshd.service
+自動起動を有効にする
+systemctl enable sshd.service
+====
+
+Ansible
+yum -y install epel-release
+yum -y install ansible
+ansible --version
+
+コンフィグ
+cp -p /etc/ansible/ansible.cfg ${HOME}/.ansible.cfg
+
+Ansibleのパス確認を無効化する
+sed -i -e 's/#become=True/become=True/g' ${HOME}/.ansible.cfg
+sed -i -e 's/#become_method=sudo/become_method=sudo/g' ${HOME}/.ansible.cfg
+sed -i -e 's/#ask_pass      = True/ask_pass = False/g' ${HOME}/.ansible.cfg
+sed -i -e 's/#gathering = implicit/gathering = smart/g' ${HOME}/.ansible.cfg
+sed -i -e 's/#log_path = \/var\/log\/ansible.log/log_path = \~\/.ansible\/ansible.log/g' ${HOME}/.ansible.cfg
+sed -i -e 's/#forks          = 5/forks = 15/g' ${HOME}/.ansible.cfg
+sed -i -e 's/#inventory      = \/etc\/ansible\/hosts/inventory = \${ANSI_LOCAL_HOME}\/inventory\/hosts.ini/g' ${HOME}/.ansible.cfg
+
+#[DEPRECATION WARNING]: DEFAULT_ASK_SUDO_PASSなので下記のオプションは使わない
+#sed -i -e 's/#ask_sudo_pass = True/ask_sudo_pass = False/g' ${HOME}/.ansible.cfg
+
+VMノードをクローンして増やす
+１ホストオンリーはマスターのみでいい
+２externalからinternalを設定する
+
+SSHのキーを生成する。FIXME:対話式をやめる
+ssh-keygen -t rsa
+
+SSHのキーをコピーする
+ssh-copy-id -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa.pub localhost
+ssh-copy-id -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa.pub 10.0.2.8
+
+ワークディレクトリの作成は適当に
+mkdir -vp /media/sf_git/shift/Ansible
+
+環境変数に設定する
+cat <<EOF >> ${HOME}/.bash_profile
+ANSI_LOCAL_HOME=/media/sf_git/shift/Ansible
+export ANSI_LOCAL_HOME
+EOF
+
+source .bash_profile
+
+ディレクトリ作成　ステージで本番と試験で分けることができる。
+公式に従うhttps://docs.ansible.com/ansible/latest/user_guide/playbooks_best_practices.html#directory-layout
+mkdir -vp ${ANSI_LOCAL_HOME}/inventory/
+mkdir -vp ${ANSI_LOCAL_HOME}/group_vars/
+mkdir -vp ${ANSI_LOCAL_HOME}/ansible_templates
+mkdir -vp ${ANSI_LOCAL_HOME}/ansible_dest
+
+touch ${ANSI_LOCAL_HOME}/group_vars/all.yml
+touch ${ANSI_LOCAL_HOME}/group_vars/internal.yml
+touch ${ANSI_LOCAL_HOME}/group_vars/external.yml
+
+mkdir -vp ${ANSI_LOCAL_HOME}/host_vars/
+
+cat <<EOF >> ${ANSI_LOCAL_HOME}/inventory/hosts.ini
+[external]
+10.0.2.6
+10.0.2.8
+
+[internal]
+172.16.107.10
+172.16.107.20
+EOF
+
+cat <<EOF >> ${ANSI_LOCAL_HOME}/host_vars/10.0.2.6.yml
+---
+host_name: node000.cnt.shift
+internal_ip: 172.16.107.10
+EOF
+cat <<EOF >> ${ANSI_LOCAL_HOME}/host_vars/10.0.2.8.yml
+---
+host_name: node001.cnt.shift
+internal_ip: 172.16.107.20
+EOF
+
+rm -f ${ANSI_LOCAL_HOME}/host_vars/10.0.2.6.yml
+rm -f ${ANSI_LOCAL_HOME}/host_vars/10.0.2.8.yml
+
+Ansible勉強のためHostファイルを書き換えてデプロイする。
+なお、ドメイン名は、ノードのグルーピングだけでなくAnsibleのInventoryとして利用することを考慮する。
+cat <<EOF >> /etc/hosts
+10.0.2.6 node000.cnt.shift
+10.0.2.8 node001.cnt.shift
+EOF
+
+Ansibleでextarnalからhostsの配布とinternalネットワークの指定をする。
+
+ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/hosts_deploy.yml
+ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/change_internal_ifcfg.yml
+
+＝＝＝init_setuped_master
+packstackインストール開始
+https://access.redhat.com/documentation/ja-JP/Red_Hat_Enterprise_Linux_OpenStack_Platform/4/html/Getting_Started_Guide/ch04.html
+
+yum install -y yum-utils
+yum repolist
+yum install -y yum-plugin-priorities
+
+—-公式判断ーーー
+手順2.1 NetworkManager の無効化
+NetworkManager を無効にする必要があるかを確認するには、以下のコマンドを実行します。
+# chkconfig --list NetworkManager
+結果が以下の場合、操作の必要はありません。
+error reading information on service NetworkManager: No such file or directory
+結果が以下の場合、NetworkManager を無効にする必要があります。
+NetworkManager 	0:off	1:off	2:on	3:on	4:on	5:on	6:off
+
+yum -y install centos-release-openstack-queens epel-release
+yum -y install openstack-packstack
+===
+
+ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/install_packstack_required.yml
+
+ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/create_answercfg.yml
+
+packstack --answer-file=/media/sf_git/shift/Ansible/ansible_dest/answer.cfg
