@@ -174,7 +174,7 @@ firewall-cmd --reload
 
 ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/install_packstack_required.yml
 
-packstack --install-host=172.16.197.10,172.16.107.20
+packstack --install-host=172.16.107.10,172.16.107.20
 
 ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/create_answercfg.yml
 
