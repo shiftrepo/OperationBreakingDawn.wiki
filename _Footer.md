@@ -7,21 +7,30 @@
 1. NTPはローカルHWクロックを参照
 　a)install中にntpdateコマンドを発行するが、ntpdを立ち上げているとソケットエラーとなる。
 　b)ntp.nict.jpなど外側のネットワークには繋げられない前提とするので、ローカルHWクロック参照のサーバとする。
+1. OSはminimalからスタート
 
 ## 初期環境
+　まずはAnsibleを入れるまで、Dockerにするのは別途もしくは検討
 
+### deltaアップデートと初期update
+~~~
 yum -y install deltarpm
 yum -y update
 yum -y update kernel
+~~~
+
+### ホストPCのフォルダをマウント
+　Guest Additionsイメージのインストールが必要なので必要なソフトのインストールとマウント
+
+~~~
 yum -y install gcc make kernel-devel
 yum -y groupinstall "Development tools"
 reboot
-
-Additional イメージの
 mkdir /mnt/cdrom
 mount /dev/cdrom /mnt/cdrom/
 cd /mnt/cdrom
 ./VBoxLinuxAdditions.run
+~~~
 
 ===minimal設定ずみ===
 SSHインストール
