@@ -137,45 +137,65 @@ cat <<EOF >> /etc/hosts
 EOF
 ~~~
 
-### ネットワーク設定
-Ansibleでextarnalからhostsの配布とinternalネットワークの指定をする。
 
+***
+以降は自動化中途
+
+一旦下記のplaybookを分割している。インベントリ周りの説明は別途。  
+手動と自動が混ざるのでわかりズラい。。。boldでコマンドを混ぜておく。
 ~~~
 ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/hosts_deploy.yml
 ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/change_internal_ifcfg.yml
+ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/install_packstack_required.yml
+ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/create_answercfg.yml
+~~~
+
+### ネットワーク設定
+Ansibleでextarnalからhostsの配布とinternalネットワークの指定をする。  
+nmcliで作成していますが、コマンドは略。playbook参照  
+**ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/hosts_deploy.yml**  
+**ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/change_internal_ifcfg.yml**
+
+### 疎通とホスト登録　FIXME:要Ansible化
+~~~
+ssh root@10.0.2.6
+ssh root@10.0.2.8
+ssh root@172.16.107.10
+ssh root@172.16.107.20
 ~~~
 
 ### packstackインストール開始
-公式
-https://access.redhat.com/documentation/ja-JP/Red_Hat_Enterprise_Linux_OpenStack_Platform/4/html/Getting_Started_Guide/ch04.html
+公式  
+https://access.redhat.com/documentation/ja-JP/Red_Hat_Enterprise_Linux_OpenStack_Platform/4/html/Getting_Started_Guide/ch04.html  
+いらないかも。。。  
+**ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/install_packstack_required.yml**
 
-yum install -y yum-utils
-yum repolist
-yum install -y yum-plugin-priorities
+NetworkManagerの無効化がよく叫ばれているが、公式は下記の模様。
+> —-NetworkManager公式判断—-  
+> 手順2.1 NetworkManager の無効化  
+> NetworkManager を無効にする必要があるかを確認するには、以下のコマンドを実行します。  
+> chkconfig --list NetworkManager  
+> 結果が以下の場合、操作の必要はありません。  
+> error reading information on service NetworkManager: No such file or directory  
+> 結果が以下の場合、NetworkManager を無効にする必要があります。  
+> NetworkManager 	0:off	1:off	2:on	3:on	4:on	5:on	6:off  
 
-—-NetworkManager公式判断—-
-手順2.1 NetworkManager の無効化
-NetworkManager を無効にする必要があるかを確認するには、以下のコマンドを実行します。
-# chkconfig --list NetworkManager
-結果が以下の場合、操作の必要はありません。
-error reading information on service NetworkManager: No such file or directory
-結果が以下の場合、NetworkManager を無効にする必要があります。
-NetworkManager 	0:off	1:off	2:on	3:on	4:on	5:on	6:off
-
+~~~
 yum -y install https://repos.fedorapeople.org/repos/openstack/openstack-rocky/rdo-release-rocky-0.noarch.rpm
-
 yum -y install centos-release-openstack-rocky epel-release
+~~~
 
-===
-
-nmap -sU -p 123 --script ntp-info 10.0.2.10
+### ntp周りの確認　FIXME:要Ansible化
+10.0.2.10は自前のntpサーバもどき。ntpはよくトラブルので要注意。
+~~~
 firewall-cmd --zone=public --add-port=123/udp --permanent
 firewall-cmd --reload
+nmap -sU -p 123 --script ntp-info 10.0.2.10
+~~~
 
-ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/install_packstack_required.yml
+### ノードへのinstallと設定　FIXME:Ansible化しない？
+もともとAnsibleなのでどう扱うか検討する。
 
-packstack --install-host=172.16.107.10,172.16.107.20
-
-ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/create_answercfg.yml
-
-packstack --answer-file=/media/sf_git/shift/Ansible/ansible_dest/answer.cfg
+`packstack --install-host=172.16.107.10,172.16.107.20`
+**ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/create_answercfg.yml**
+`packstack --answer-file=/media/sf_git/shift/Ansible/ansible_dest/answer.cfg`
