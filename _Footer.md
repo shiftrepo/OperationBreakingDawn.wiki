@@ -10,12 +10,14 @@
   b)10.0.2.0/24 外部
 1. NTPはローカルHWクロックを参照  
   a)install中にntpdateコマンドを発行するが、ntpdを立ち上げているとソケットエラーとなる。  
-  b)ntp.nict.jpなど外側のネットワークには繋げられない前提とするので、ローカルHWクロック参照のサーバとする。
-1. OSはminimalからスタート
+  b)ntp.nict.jpなど外側のネットワークには繋げられない前提とするので、ローカルHWクロック参照のサーバとする。  
+  c)割とまともなネットスピードが必要と考える。自宅からではnfpサーバにはなり得なかった。ntp.nict.jpと参照同期が成功していても、ntpdateが有効なntpとして認めてくれない。
+1. OSはもちminimalからスタートする。それでも無駄そうなものは多いので、別途調査。
 1. Docker or Ansible利用のため対話コマンドは基本的に利用しない。FIXME扱いとする。
 
 ## 初期環境
-　まずはAnsibleを入れるまで、Dockerにするのは別途もしくは検討
+　まずはAnsibleを入れる。  
+Ansibleまでの作業を、Dockerにするかどうか別途もしくは検討
 
 ### deltaアップデートと初期update
 ~~~
@@ -25,9 +27,8 @@ yum -y update kernel
 ~~~
 
 ### ホストPCのフォルダをマウント
-　Guest Additionsイメージのインストールが必要なので必要なソフトのインストールとマウントする。  
+　Guest Additionsイメージのインストールが必要なので、必要なソフトのインストールとマウントする。  
 ベアメタルならいらない。適度に外部からリソースを投入できるデバイスをマウントする。
-
 ~~~
 yum -y install gcc make kernel-devel
 yum -y groupinstall "Development tools"
@@ -37,20 +38,18 @@ mount /dev/cdrom /mnt/cdrom/
 cd /mnt/cdrom
 ./VBoxLinuxAdditions.run
 ~~~
-> SSHが必須だが、minimal設定済みであった。ので略。
+> SSHが必須だが、minimalでも設定済みであった。ので略。
 
 ### Ansibleのインストール
-Pythonなんでpipでインストールしたほうがいいかもしれない。
-
+Pythonなんでpipでインストールしたほうがいいかもしれない。プラグイン的なものも必要かもしれない。
 ~~~
 yum -y install epel-release
 yum -y install ansible
 ansible --version
 ~~~
 
-### コンフィグ設定をユーザ優先設定値に変更し設定
-　etcはデフォ扱いとする。Ansibleのパス確認を無効化するなど設定する。パラメータの説明は略。
-
+### コンフィグ設定をユーザ優先設定場所にコピーし、値を設定
+　etcはデフォ扱いとする。Ansibleのパス確認を無効化するなど設定する。パラメータの説明は略。あまり読み込んでいない。
 ~~~
 cp -p /etc/ansible/ansible.cfg ${HOME}/.ansible.cfg
 sed -i -e 's/#become=True/become=True/g' ${HOME}/.ansible.cfg
@@ -70,7 +69,7 @@ sed -i -e 's/#inventory      = \/etc\/ansible\/hosts/inventory = \${ANSI_LOCAL_H
 > 1. externalからinternalを設定する
 
 ### SSHのキーを生成　FIXME:対話式をやめる。要Ansible化
-
+　バリバリの固定値。。。
 ~~~
 ssh-keygen -t rsa
 ssh-copy-id -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa.pub localhost
@@ -82,7 +81,6 @@ ssh-copy-id -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa.pub 10.0.2.8
 
 ### 環境変数に設定　FIXME:要Ansible化
 　色々増えると思うが。。。一旦
-
 ~~~
 cat <<EOF >> ${HOME}/.bash_profile
 ANSI_LOCAL_HOME=/media/sf_git/shift/Ansible
@@ -92,10 +90,11 @@ source .bash_profile
 ~~~
 
 ### ディレクトリ作成　FIXME:要Ansible化
-　まぁこの辺はインフラ経験者に任せたい。
-ちなみに、ステージで設定値を本番と試験で分けることができる。凄すぎて泣けてくる。OpenStackでなくても利用すべき。別途公式に従う
+　まぁこの辺はインフラ経験者に任せたい。  
+ちなみに、ステージで設定値を本番と試験で分けることができる。  
+OpenStackeを本番に適用できなくても、便利すぎて泣けてくる。  
+OpenStackでなくても利用すべき。もちろん別途公式に従う。
 https://docs.ansible.com/ansible/latest/user_guide/playbooks_best_practices.html#directory-layout
-
 ~~~
 mkdir -vp ${ANSI_LOCAL_HOME}/inventory/
 mkdir -vp ${ANSI_LOCAL_HOME}/group_vars/
@@ -105,7 +104,6 @@ touch ${ANSI_LOCAL_HOME}/group_vars/all.yml
 touch ${ANSI_LOCAL_HOME}/group_vars/internal.yml
 touch ${ANSI_LOCAL_HOME}/group_vars/external.yml
 mkdir -vp ${ANSI_LOCAL_HOME}/host_vars/
-
 cat <<EOF >> ${ANSI_LOCAL_HOME}/inventory/hosts.ini
 [external]
 10.0.2.6
@@ -129,8 +127,10 @@ EOF
 ~~~
 
 ### Hosts設定　FIXME:要Ansible化
-　Ansible勉強のためHostファイルを書き換えてデプロイする。
-なお、ドメイン名は、ノードのグルーピングだけでなくAnsibleのInventoryとして利用することを考慮する。
+　Ansible勉強のためHostファイルを書き換える。
+なお、ドメイン名は、ノードのグルーピングだけでなくAnsibleのInventoryとして利用することを考慮する。  
+ホスト名は、HWのスペックに応じたIDと連番かな？  
+ドメインは役割ベースだろう。
 ~~~
 cat <<EOF >> /etc/hosts
 10.0.2.6 node000.cnt.shift
@@ -138,11 +138,10 @@ cat <<EOF >> /etc/hosts
 EOF
 ~~~
 
-
 ***
 以降は自動化中途
 
-一旦下記のplaybookを分割している。インベントリ周りの説明は別途。  
+一旦下記の単位にplaybookを分割している。インベントリ周りの説明は別途。  
 手動と自動が混ざるのでわかりズラい。。。boldでコマンドを混ぜておく。
 ~~~
 ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/hosts_deploy.yml
@@ -168,10 +167,11 @@ ssh root@172.16.107.20
 ### packstackインストール開始
 公式  
 https://access.redhat.com/documentation/ja-JP/Red_Hat_Enterprise_Linux_OpenStack_Platform/4/html/Getting_Started_Guide/ch04.html  
-いらないかも。。。  
+heat系はなぜか明示的に入れないとオプションを有効にしていても利用できない。  
+Heatを使うか、Ansibleを使うか、色々検証したい。体系の異なるスクリプトを増やすのは良くないので、Ansibleかな。
 **ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/install_packstack_required.yml**
 
-NetworkManagerの無効化がよく叫ばれているが、公式は下記の模様。
+NetworkManagerの無効化がよくネット内で叫ばれているが、公式は下記の模様。なので、無効にしない。
 > —-NetworkManager公式判断—-  
 > 手順2.1 NetworkManager の無効化  
 > NetworkManager を無効にする必要があるかを確認するには、以下のコマンドを実行します。  
@@ -180,11 +180,6 @@ NetworkManagerの無効化がよく叫ばれているが、公式は下記の模
 > error reading information on service NetworkManager: No such file or directory  
 > 結果が以下の場合、NetworkManager を無効にする必要があります。  
 > NetworkManager 	0:off	1:off	2:on	3:on	4:on	5:on	6:off  
-
-~~~
-yum -y install https://repos.fedorapeople.org/repos/openstack/openstack-rocky/rdo-release-rocky-0.noarch.rpm
-yum -y install centos-release-openstack-rocky epel-release
-~~~
 
 ### ntp周りの確認　FIXME:要Ansible化
 10.0.2.10は自前のntpサーバもどき。ntpはよくトラブルので要注意。
