@@ -190,10 +190,10 @@ nmap -sU -p 123 --script ntp-info 10.0.2.10
 ~~~
 
 ### ノードへのinstallと設定　FIXME:Ansible化しない？
-もともとAnsibleなのでどう扱うか検討する。
+もともとAnsibleなのでどう扱うか検討する。Role扱いで、取り込んでしまう。
 
 `packstack --install-host=172.16.107.10,172.16.107.20`  
 **ansible-playbook -v ${ANSI_LOCAL_HOME}/plays/create_answercfg.yml**  
 `packstack --answer-file=/media/sf_git/shift/Ansible/ansible_dest/answer.cfg`  
 
-しかし、なぜかブリッジインタフェースがDNSを引き継いでくれない。よって一回落ちる。
+しかし、なぜかbrideインタフェースがDNSを引き継いでくれない。よって一回落ちる。bridgeにDNSを設定して再実行すると成功する。
