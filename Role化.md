@@ -1,0 +1,1 @@
+sed -i -e 's/#host_key_checking = False/host_key_checking = False/g' ${ANSI_LOCAL_HOME}/OracleVM_edi/ansible.cfg
