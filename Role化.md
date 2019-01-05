@@ -66,7 +66,7 @@ ansible --version
 masternodeロールを作成してansible化とkeyのデプロイをmasternodeロールとして実装した。
 
 ### Hosts設定　~~FIXME:要Ansible化~~  
-インベントリの設定値からtemplateを利用してhostsを生成した。#5
+インベントリの設定値からtemplateを利用してhostsを生成した。[#5](../issues/5)
 
 ***
 以降は自動化中途
