@@ -59,23 +59,14 @@ ansible --version
 　~~etcはデフォ扱いとする。Ansibleのパス確認を無効化するなど設定する。パラメータの説明は略。あまり読み込んでいない。~~
 資材化したので手順は無くなった。
 
-~~### ディレクトリ作成　FIXME:要Ansible化~~
+~~### ディレクトリ作成　FIXME:要Ansible化~~  
 資材化したので手順は無くなった。
 
-### SSHのキーを生成　FIXME:対話式をやめる。要Ansible化
-masternodeロールを作成してansible化
+### SSHのキーを生成　~~FIXME:対話式をやめる。要Ansible化~~  
+masternodeロールを作成してansible化とkeyのデプロイをmasternodeロールとして実装した。
 
-### Hosts設定　FIXME:要Ansible化
-　Ansible勉強のためHostファイルを書き換える。
-なお、ドメイン名は、ノードのグルーピングだけでなくAnsibleのInventoryとして利用することを考慮する。  
-ホスト名は、HWのスペックに応じたIDと連番かな？  
-ドメインは役割ベースだろう。
-~~~
-cat <<EOF >> /etc/hosts
-10.0.2.6 node000.cnt.shift
-10.0.2.8 node001.cnt.shift
-EOF
-~~~
+### Hosts設定　~~FIXME:要Ansible化~~  
+インベントリの設定値からtemplateを利用してhostsを生成した。#5
 
 ***
 以降は自動化中途
