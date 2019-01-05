@@ -40,6 +40,10 @@ cd /mnt/cdrom
 ~~~
 > SSHが必須だが、minimalでも設定済みであった。ので略。
 
+> ここら辺りでVMノードをクローンして増やす
+> 1. ホストオンリーはマスターのみでいい
+> 1. externalからinternalを設定する
+
 ### Ansibleのインストール
 Pythonなんでpipでインストールしたほうがいいかもしれない。プラグイン的なものも必要かもしれない。
 ~~~
@@ -48,84 +52,18 @@ yum -y install ansible
 ansible --version
 ~~~
 
-### コンフィグ設定をユーザ優先設定場所にコピーし、値を設定
-　etcはデフォ扱いとする。Ansibleのパス確認を無効化するなど設定する。パラメータの説明は略。あまり読み込んでいない。
-~~~
-cp -p /etc/ansible/ansible.cfg ${HOME}/.ansible.cfg
-sed -i -e 's/#host_key_checking = False/host_key_checking = False/g' ${ANSI_LOCAL_HOME}/OracleVM_edi/ansible.cfg
-sed -i -e 's/#become=True/become=True/g' ${HOME}/.ansible.cfg
-sed -i -e 's/#become_method=sudo/become_method=sudo/g' ${HOME}/.ansible.cfg
-sed -i -e 's/#ask_pass      = True/ask_pass = False/g' ${HOME}/.ansible.cfg
-sed -i -e 's/#gathering = implicit/gathering = smart/g' ${HOME}/.ansible.cfg
-sed -i -e 's/#log_path = \/var\/log\/ansible.log/log_path = \~\/.ansible\/ansible.log/g' ${HOME}/.ansible.cfg
-sed -i -e 's/#forks          = 5/forks = 15/g' ${HOME}/.ansible.cfg
-sed -i -e 's/#inventory      = \/etc\/ansible\/hosts/inventory = \${ANSI_LOCAL_HOME}\/inventory\/hosts.ini/g' ${HOME}/.ansible.cfg
-~~~
+### 環境変数の設定Role
+　環境変数の設定は副作用気味なので、やめる。Ansibleが動くために必要なものは、インベントリで全て定義する。
 
-> 「[DEPRECATION WARNING]: DEFAULT_ASK_SUDO_PASS」なのでASK_SUDO_PASSオプションは使わない
-`sed -i -e 's/#ask_sudo_pass = True/ask_sudo_pass = False/g' ${HOME}/.ansible.cfg`
+~~### コンフィグ設定をユーザ優先設定場所にコピーし、値を設定~~
+　~~etcはデフォ扱いとする。Ansibleのパス確認を無効化するなど設定する。パラメータの説明は略。あまり読み込んでいない。~~
+資材化したので手順は無くなった。
 
-> ここら辺りでVMノードをクローンして増やす
-> 1. ホストオンリーはマスターのみでいい
-> 1. externalからinternalを設定する
+~~### ディレクトリ作成　FIXME:要Ansible化~~
+資材化したので手順は無くなった。
 
 ### SSHのキーを生成　FIXME:対話式をやめる。要Ansible化
-　バリバリの固定値。。。
-~~~
-ssh-keygen -t rsa
-ssh-copy-id -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa.pub localhost
-ssh-copy-id -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa.pub 10.0.2.8
-~~~
-
-ワークディレクトリの作成は適当に
-`mkdir -vp /media/sf_git/shift/Ansible`
-
-### 環境変数に設定　FIXME:要Ansible化
-　色々増えると思うが。。。一旦
-~~~
-cat <<EOF >> ${HOME}/.bash_profile
-ANSI_LOCAL_HOME=/media/sf_git/shift/Ansible
-export ANSI_LOCAL_HOME
-EOF
-source .bash_profile
-~~~
-
-### ディレクトリ作成　FIXME:要Ansible化
-　まぁこの辺はインフラ経験者に任せたい。  
-ちなみに、ステージで設定値を本番と試験で分けることができる。  
-OpenStackeを本番に適用できなくても、便利すぎて泣けてくる。  
-OpenStackでなくても利用すべき。もちろん別途公式に従う。
-https://docs.ansible.com/ansible/latest/user_guide/playbooks_best_practices.html#directory-layout
-~~~
-mkdir -vp ${ANSI_LOCAL_HOME}/inventory/
-mkdir -vp ${ANSI_LOCAL_HOME}/group_vars/
-mkdir -vp ${ANSI_LOCAL_HOME}/ansible_templates
-mkdir -vp ${ANSI_LOCAL_HOME}/ansible_dest
-touch ${ANSI_LOCAL_HOME}/group_vars/all.yml
-touch ${ANSI_LOCAL_HOME}/group_vars/internal.yml
-touch ${ANSI_LOCAL_HOME}/group_vars/external.yml
-mkdir -vp ${ANSI_LOCAL_HOME}/host_vars/
-cat <<EOF >> ${ANSI_LOCAL_HOME}/inventory/hosts.ini
-[external]
-10.0.2.6
-10.0.2.8
-
-[internal]
-172.16.107.10
-172.16.107.20
-EOF
-
-cat <<EOF >> ${ANSI_LOCAL_HOME}/host_vars/10.0.2.6.yml
----
-host_name: node000.cnt.shift
-internal_ip: 172.16.107.10
-EOF
-cat <<EOF >> ${ANSI_LOCAL_HOME}/host_vars/10.0.2.8.yml
----
-host_name: node001.cnt.shift
-internal_ip: 172.16.107.20
-EOF
-~~~
+masternodeロールを作成してansible化
 
 ### Hosts設定　FIXME:要Ansible化
 　Ansible勉強のためHostファイルを書き換える。
