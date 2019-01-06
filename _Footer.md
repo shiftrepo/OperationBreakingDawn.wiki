@@ -1,1 +1,0 @@
-https://github.com/shiftrepo/OperationBreakingDawn/wiki/Kubernetes&Docker構築
