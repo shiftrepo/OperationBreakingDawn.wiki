@@ -10,11 +10,11 @@ Welcome to the OperationBreakingDawn wiki!
 　勉強項目別に分け、各位および対象項目別に作業を進める。
 issueはhotfixやfeatureなどを除くメジャーブランチのみ。やや冗長なので、リンク付けと簡単な紹介のみ。
 
-| issue  | 状況  | 状況詳細 |
-|:------------- |:---------------:| -------------:|
-| 14      | develop |         Devstackの初期設定 |
-| col 2 is      | centered        |           $12 |
-| zebra stripes | are neat        |            $1 |
+| issue  | 状況  | 状況詳細 | wikiリンク |
+|:------------- |:---------------:| -------------:| -------------:|
+| [#14](../issues/14)      | develop |         Devstackの初期設定 |  |
+| col 2 is      | centered        |           $12 | |
+| zebra stripes | are neat        |            $1 | |
 
 
 
