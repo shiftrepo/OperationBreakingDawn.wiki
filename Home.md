@@ -12,7 +12,7 @@ issueはhotfixやfeatureなどを除くメジャーブランチのみ。やや�
 
 | issue  | 状況  | 状況詳細 | wikiリンク |
 |:------------- |:---------------:| -------------:| -------------:|
-| [closed](../issues/7)      | maintenance | リファクタリング予定 | [02.Role化](./02.Role化) |
+| [closed](../issues/5)      | maintenance | リファクタリング予定 | [02.Role化](./02.Role化) |
 | [#14](../issues/14)      | develop |         Devstackの初期設定 | [03.Kubernetes&Docker構築](./03.Kubernetes&Docker構築) |
 | col 2 is      | centered        |           $12 | |
 
