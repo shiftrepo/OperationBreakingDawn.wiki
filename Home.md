@@ -14,7 +14,7 @@ issueはhotfixやfeatureなどを除くメジャーブランチのみ。やや�
 |:------------- |:---------------:| -------------:| -------------:|
 | [closed](../issues/5)      | maintenance | リファクタリング予定 | [02.Role化](./02.Role化) |
 | [#14](../issues/14)      | develop |         Devstackの初期設定 | [03.Kubernetes&DockerOnOpenStack](./03.Kubernetes&DockerOnOpenStack) |
-| col 2 is      | centered        |           $12 | |
+| [#23](../issues/23)      | develop |          | [03.Kubernetes&DockerOnOpenStack](./03.Kubernetes&DockerOnOpenStack) |
 
 
 
