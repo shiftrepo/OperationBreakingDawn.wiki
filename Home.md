@@ -13,13 +13,12 @@ Welcome to the OperationBreakingDawn wiki!
 　勉強項目別に分け、各位および対象項目別に作業を進める。
 issueはhotfixやfeatureなどを除くメジャーブランチのみ。やや冗長なので、リンク付けと簡単な紹介のみ。
 
-| issue  | 状況  | 状況詳細 | wikiリンク |
-|:------------- |:---------------:| -------------:| -------------:|
-| [closed](../issues/5)      | maintenance | リファクタリング予定 | [02.Role化](./02.Role化) |
-| [#14](../issues/14)      | develop | Devstackの初期設定 | [03.Kubernetes&DockerOnOpenStack](./03.Kubernetes&DockerOnOpenStack) |
-| [#23](../issues/23)      | develop | ノード参加検討  | [03.Kubernetes&DockerOnVM](./03.Kubernetes&DockerOnVM) |
+| issue  | 状況  | 状況詳細 | Ver. | wikiリンク |
+|:------------- |:---------------:| -------------:| -------------:| -------------:|
+| [closed](../issues/5)      | maintenance | リファクタリング予定 |  | [02.Role化](./02.Role化) |
+| [#14](../issues/14)      | develop | Devstackの初期設定 |  | [03.Kubernetes&DockerOnOpenStack](./03.Kubernetes&DockerOnOpenStack) |
+| [#23](../issues/23)      | develop | ノード参加検討  |  |  [03.Kubernetes&DockerOnVM](./03.Kubernetes&DockerOnVM) |
 
 ## Organize phase
 ## Operation phase
 ## Presence phase
-
