@@ -46,7 +46,6 @@ openstack security group ruerule list
 openstack keypair create Sample-KeyPair > finance-keypair.pem
 chmod 400 finance-keypair.pem 
 . keystonerc_alice 
-chmod 4000 finance-keypair.pem
 nova boot --flavor m1.tiny --image Cirros --security-groups Sample-SecGrp --key-name Sample-KeyPair --nic net-name=Sample-Private Sample-Web1
 openstack floating ip create Public
 openstack floating ip create Public
