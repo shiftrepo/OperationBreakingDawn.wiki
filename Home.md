@@ -22,5 +22,8 @@ issueはhotfixやfeatureなどを除くメジャーブランチのみ。やや�
 | [closed](../issues/35)      | maintenance | wikiが雑なのを改善 | [1.1](../releases/tag/1.1)  |  [05.OpenStack_Sample](./05.OpenStack_Sample) |
 
 ## Organize phase
+Bornでの動きからメンバを絞り、体制と運用を正規化する。
 ## Operation phase
+実証検証で知識を固める。
 ## Presence phase
+発表と業務部門へSHIFTの正式駐留を目指す。
