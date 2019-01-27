@@ -8,7 +8,7 @@ Welcome to the OperationBreakingDawn wiki!
 1. Born:目標環境を具体的に決定するための勉強および運営方法の確立
 1. Organize:実施することを決めてSHIFTの組織を形成
 1. Operation:開発とリファクタリングと検証
-1. Presence:報告資料作成
+1. Presence:報告資料作成　駐留の意味からも業務部門でSHIFTを正式化
 
 ## Born phase
 　勉強項目別に分け、各位および対象項目別に作業を進める。
