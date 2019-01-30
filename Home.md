@@ -20,6 +20,7 @@ issueはhotfixやfeatureなどを除くメジャーブランチのみ。やや�
 | [#34](../issues/34)      | develop | 認証エラー中 |  | [03.Kubernetes&DockerOnOpenStack](./03.Kubernetes&DockerOnOpenStack) |
 | [closed](../issues/23)      | develop | OpenStack上VMでの確認 | [1.0](../releases/tag/1.0)  |  [03.Kubernetes&DockerOnVM](./03.Kubernetes&DockerOnVM) |
 | [closed](../issues/35)      | maintenance | wikiが雑なのを改善 | [1.1](../releases/tag/1.1)  |  [05.OpenStack_Sample](./05.OpenStack_Sample) |
+| unissued | develop | コマンド掲載 |   |  [06.AWX](./06.AWX) |
 
 ## Organize phase
 Bornでの動きからメンバを絞り、体制と運用を正規化する。
