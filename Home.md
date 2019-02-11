@@ -22,7 +22,7 @@ issueはhotfixやfeatureなどを除くメジャーブランチのみ。やや�
 | [closed](../issues/35)      | maintenance | wikiが雑なのを改善 | [1.1](../releases/tag/1.1)  |  [05.OpenStack_Sample](./05.OpenStack_Sample) |
 | unissued | develop | コマンド掲載 |   |  [06.AWX](./06.AWX) |
 [06.OpenStack_Sample](./05.OpenStack_Sample) |
-| [#40](../issues/40) | develop | 説明文記載待ち |   |  [06.AWX](./06.AWX) |
+| [#40](../issues/40) | develop | 説明文記載待ち |   |  [07.ansible環境python3base](./07.ansible環境python3base) |
 
 ## Organize phase
 Bornでの動きからメンバを絞り、体制と運用を正規化する。
