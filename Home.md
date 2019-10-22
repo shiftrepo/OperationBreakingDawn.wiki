@@ -12,13 +12,13 @@ issueはhotfixやfeatureなどを除くメジャーブランチのみ。やや�
 
 | issue  | 状況  | 状況詳細 | Ver. | wikiリンク |
 |:------------- |:---------------:| -------------:| -------------:| -------------:|
-| [closed](../issues/5)      | maintenance | リファクタリング予定 | in preparation | [02.OpenStackAnsible版Role化](./02.OpenStackAnsible版Role化) |
-| [#34](../issues/34)      | develop | 認証エラー中 | in preparation | [03.Kubernetes&DockerOnOpenStack](./03.Kubernetes&DockerOnOpenStack) |
+| [closed](../issues/5)      | maintenance | リファクタリング予定 | none | [02.OpenStackAnsible版Role化](./02.OpenStackAnsible版Role化) |
+| [#34](../issues/34)      | develop | 認証エラー中 | none | [03.Kubernetes&DockerOnOpenStack](./03.Kubernetes&DockerOnOpenStack) |
 | [closed](../issues/23)      | develop | OpenStack上VMでの確認 | [1.0](../releases/tag/1.0)  |  [03.Kubernetes&DockerOnVM](./03.Kubernetes&DockerOnVM) |
 | [closed](../issues/35)      | maintenance | wikiが雑なのを改善 | [1.1](../releases/tag/1.1)  |  [05.OpenStack_Sample](./05.OpenStack_Sample) |
-| unissued | develop | コマンド掲載 | in preparation |  [06.AWX](./06.AWX) |
+| unissued | develop | コマンド掲載 | none |  [06.AWX](./06.AWX) |
 | [#40](../issues/40) | develop | 説明文記載待ち | [1.2](../releases/tag/1.2)  |  [07.ansible環境python3base](./07.ansible環境python3base) |
-| [closed](../issues/47) | maintenance | 説明文記載待ち | in preparation |  [12.ActiveDIrectoryへのDomain参加](./12.ActiveDIrectoryへのDomain参加) |
+| [closed](../issues/47) | maintenance | 説明文記載待ち | none |  [12.ActiveDIrectoryへのDomain参加](./12.ActiveDIrectoryへのDomain参加) |
 
 
 ## Organize phase
