@@ -16,3 +16,12 @@ shift         neo4j-cp               ClusterIP   10.233.50.90    <none>        8
 shift         neo4j-np               NodePort    10.233.33.201   <none>        80:30088/TCP                                   162m
 shift         neo4j-stateful-db-np   NodePort    10.233.9.180    <none>        7473:30073/TCP,7474:30074/TCP,7687:30087/TCP   163m
 ~~~
+
+## kustomizeがkubectlに統合された
+
+よくわからんkustomizeをいちいち設定しなくて良くなった。
+
+~~~
+kubectl kustomize dir/ のようにして、カスタマイズしたマニフェストを標準出力に出す
+kubectl apply -k dir/ のようにして、カスタマイズしたマニフェストを即座に適用する
+~~~
