@@ -19,7 +19,7 @@ shift         neo4j-stateful-db-np   NodePort    10.233.9.180    <none>        7
 
 ## kustomizeがkubectlに統合された
 
-よくわからんkustomizeをいちいち設定しなくて良くなった。
+不親切なkustomizeの設定方法をいちいち思い出さなくて良くなった。
 
 ~~~
 kubectl kustomize dir/ のようにして、カスタマイズしたマニフェストを標準出力に出す
